@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "storeName": "Moda Biolet",
+    "currency": "BOB",
+    "currencySymbol": "Bs.",
+    "updatedAt": "2026-12-14T11:07:00.000Z"
+  },
+  "categories": [
+    { "id": "cat-blusas", "slug": "blusas", "name": "Blusas y Tops" },
+    { "id": "cat-vestidos", "slug": "vestidos", "name": "Vestidos" },
+    { "id": "cat-pantalones", "slug": "pantalones", "name": "Pantalones" },
+    { "id": "cat-accesorios", "slug": "accesorios", "name": "Accesorios" }
+  ],
+  "products": [
+    {
+      "id": "prod-001",
+      "sku": "MB-BL-001",
+      "name": "Blusa Lino Natural",
+      "categorySlug": "blusas",
+      "price": 145,
+      "discountPercent": 10,
+      "featured": true,
+      "image": "/img/logo.png",
+      "description": "Corte ligero de temporada con acabado suave y respirable.",
+      "variants": [
+        { "size": "S", "color": "Crema", "stock": 8 },
+        { "size": "M", "color": "Crema", "stock": 12 },
+        { "size": "L", "color": "Negro", "stock": 5 }
+      ]
+    },
+    {
+      "id": "prod-002",
+      "sku": "MB-VS-002",
+      "name": "Vestido Midi Urbano",
+      "categorySlug": "vestidos",
+      "price": 220,
+      "discountPercent": 0,
+      "featured": true,
+      "image": "/img/logo.png",
+      "description": "Diseño versátil para uso diario o eventos casuales.",
+      "variants": [
+        { "size": "S", "color": "Bordeaux", "stock": 6 },
+        { "size": "M", "color": "Bordeaux", "stock": 9 },
+        { "size": "L", "color": "Azul Marino", "stock": 4 }
+      ]
+    }
+  ],
+  "orders": [
+    {
+      "id": "ORD-1001",
+      "customerName": "Cliente Demo",
+      "customerPhone": "70000000",
+      "status": "pendiente",
+      "createdAt": "2026-12-14T10:00:00.000Z",
+      "items": [
+        {
+          "productId": "prod-001",
+          "name": "Blusa Lino Natural",
+          "size": "M",
+          "color": "Crema",
+          "quantity": 1,
+          "unitPrice": 130.5
+        }
+      ],
+      "total": 130.5,
+      "notes": "Confirmar talla antes del envío."
+    }
+  ],
+  "ratings": [
+    {
+      "id": "rat-001",
+      "productId": "prod-001",
+      "author": "Valeria R.",
+      "stars": 5,
+      "comment": "Excelente caída y muy cómoda.",
+      "date": "2026-12-10"
+    }
+  ],
+  "subscribers": []
+}
