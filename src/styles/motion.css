@@ -1,0 +1,134 @@
+/* ==========================================================
+   MODA BIOLET — animaciones y pulido de interfaz
+   (se respetan las preferencias de "reducir movimiento" de base.css)
+   ========================================================== */
+@keyframes fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes float-a { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+@keyframes float-b { 0%, 100% { translate: 0 0; } 50% { translate: 0 12px; } }
+@keyframes blob { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(40px, -30px) scale(1.12); } 66% { transform: translate(-30px, 30px) scale(.94); } }
+@keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes shine { to { transform: translateX(120%) skewX(-20deg); } }
+@keyframes draw { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 100% { box-shadow: 0 0 0 18px transparent; } }
+@keyframes grad { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+@keyframes slide-in-r { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ---------- Entrada de página ---------- */
+main#main, .admin .main { animation: fade-in .5s ease backwards; }
+.hero > div:first-child > * { animation: fade-up .7s cubic-bezier(.2, .7, .2, 1) backwards; }
+.hero > div:first-child > :nth-child(1) { animation-delay: .05s; }
+.hero > div:first-child > :nth-child(2) { animation-delay: .15s; }
+.hero > div:first-child > :nth-child(3) { animation-delay: .28s; }
+.hero > div:first-child > :nth-child(4) { animation-delay: .4s; }
+.hero h1 span { background-image: linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #7a3cff), var(--accent)); background-size: 200% 100%; animation: grad 6s linear infinite; }
+.hero-art { animation: fade-in .9s .2s ease backwards; }
+.hero-art img { transition: scale .4s; }
+.hero-art img:nth-child(1) { animation: float-a 6s ease-in-out infinite; }
+.hero-art img:nth-child(2) { animation: float-b 7s ease-in-out infinite; }
+.hero-art img:nth-child(3) { animation: float-a 8s 1s ease-in-out infinite; }
+.hero-art:hover img { scale: 1.04; }
+.hero-tag { animation: pop .6s .8s cubic-bezier(.2, .8, .3, 1.3) backwards; }
+
+/* ---------- Aparecer al hacer scroll (solo CSS, sin JS) ---------- */
+@supports (animation-timeline: view()) {
+  .perk, .section-head, .cat, .manifesto .art, .manifesto .txt, .newsletter > *, .footer .cols > * {
+    animation: fade-up linear backwards; animation-timeline: view(); animation-range: entry 0% entry 55%;
+  }
+  .pcard { animation: fade-up linear backwards; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+}
+/* Escalonado al montar (catálogo, destacados) */
+.products > .pcard { animation: fade-up .6s cubic-bezier(.2, .7, .2, 1) backwards; }
+@supports (animation-timeline: view()) { .products > .pcard { animation: fade-up linear backwards; animation-timeline: view(); animation-range: entry 0% entry 60%; } }
+
+/* ---------- Botones ---------- */
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn::after { content: ""; position: absolute; inset: 0 auto 0 -60%; width: 40%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .35), transparent); transform: skewX(-20deg); opacity: 0; pointer-events: none; }
+.btn:hover::after { opacity: 1; animation: shine .8s ease; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: scale(.97); }
+.btn svg { transition: transform .25s; }
+.btn:hover svg { transform: translateX(4px); }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.link-arrow svg { transition: transform .25s; } .link-arrow:hover svg { transform: translateX(5px); }
+.icon-btn:hover { transform: translateY(-1px); }
+.count { animation: pop .4s cubic-bezier(.2, .8, .3, 1.4); }
+
+/* ---------- Tarjetas ---------- */
+.pcard { transition: transform .3s, filter .3s; }
+.pcard:hover { transform: translateY(-6px); }
+.pcard .media { box-shadow: 0 0 0 transparent; transition: box-shadow .3s; }
+.pcard:hover .media { box-shadow: var(--shadow); }
+.fav { transition: background-color .2s, transform .25s cubic-bezier(.2, .8, .3, 1.5); }
+.fav:hover { transform: scale(1.12); } .fav[aria-pressed="true"] { animation: pop .4s; }
+.cat { transition: transform .3s, box-shadow .3s; } .cat:hover { box-shadow: var(--shadow); }
+.cat img { transition: transform .5s; } .cat:hover img { transform: rotate(2deg) scale(1.06); }
+.perk .ic { transition: transform .3s, background-color .3s; } .perk:hover .ic { transform: rotate(-8deg) scale(1.1); background: var(--accent); color: var(--on-accent); }
+.chip { transition: .2s; } .chip:hover { transform: translateY(-2px); } .chip[aria-pressed="true"] { animation: pop .3s; }
+.manifesto .art img { animation: float-a 8s ease-in-out infinite; }
+.newsletter { background-image: linear-gradient(110deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #6a2cff), var(--accent)); background-size: 200% 100%; animation: grad 12s linear infinite; }
+
+/* ---------- Cabecera, menú y bolsa ---------- */
+.site-header { transition: box-shadow .3s; }
+.nav a { position: relative; border-bottom: 0; }
+.nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+.nav a:hover::after, .nav a[aria-current="page"]::after { transform: scaleX(1); }
+.drawer.open .line-item { animation: slide-in-r .45s cubic-bezier(.2, .7, .2, 1) backwards; }
+.drawer.open .line-item:nth-child(2) { animation-delay: .06s; } .drawer.open .line-item:nth-child(3) { animation-delay: .12s; } .drawer.open .line-item:nth-child(4) { animation-delay: .18s; }
+.qty button { transition: background-color .2s, transform .15s; border-radius: 50%; } .qty button:hover { background: var(--surface-2); } .qty button:active { transform: scale(.85); }
+.empty .success-ic { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--accent); color: var(--on-accent); animation: pop .6s cubic-bezier(.2, .8, .3, 1.4) backwards, pulse-ring 1.4s .5s ease-out 2; }
+.empty .success-ic svg { stroke-dasharray: 40; animation: draw .6s .35s ease-out backwards; }
+
+/* ---------- Acceso (login / registro) ---------- */
+.auth { position: relative; overflow: hidden; isolation: isolate; }
+.auth::before, .auth::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; filter: blur(70px); opacity: .55; animation: blob 16s ease-in-out infinite; pointer-events: none; }
+.auth::before { width: 420px; height: 420px; background: var(--accent); top: -120px; left: -100px; }
+.auth::after { width: 360px; height: 360px; background: color-mix(in srgb, var(--accent) 40%, #5b3cff); bottom: -120px; right: -80px; animation-delay: -6s; }
+.auth-card { animation: fade-up .7s cubic-bezier(.2, .7, .2, 1) backwards; backdrop-filter: blur(6px); }
+.auth-card.shake { animation: shake .45s; }
+.auth-card form > * { animation: fade-up .55s cubic-bezier(.2, .7, .2, 1) backwards; }
+.auth-card form > :nth-child(1) { animation-delay: .12s; } .auth-card form > :nth-child(2) { animation-delay: .18s; } .auth-card form > :nth-child(3) { animation-delay: .24s; }
+.auth-card form > :nth-child(4) { animation-delay: .3s; } .auth-card form > :nth-child(5) { animation-delay: .36s; } .auth-card form > :nth-child(6) { animation-delay: .42s; } .auth-card form > :nth-child(7) { animation-delay: .48s; }
+.auth-err:not(:empty) { animation: fade-up .3s backwards; }
+.auth-tabs { position: relative; } .auth-tabs button { transition: background-color .25s, color .25s; }
+.input { transition: border-color .2s, box-shadow .25s, transform .2s; } .input:focus { transform: translateY(-1px); }
+
+.pass-wrap { position: relative; }
+.pass-wrap .input { padding-right: 3rem; }
+.eye { position: absolute; top: 50%; right: .35rem; translate: 0 -50%; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); transition: background-color .2s, color .2s, transform .15s; }
+.eye:hover { background: var(--surface-2); color: var(--ink); } .eye:active { transform: scale(.88); }
+.eye .slash { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .3s; }
+.eye.on { color: var(--accent); } .eye.on .slash { stroke-dashoffset: 0; }
+[data-theme="dark"] .eye.on { color: var(--accent); }
+
+.check { display: flex; align-items: center; gap: .65rem; font-size: .85rem; color: var(--muted); cursor: pointer; user-select: none; }
+.check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.check .box { flex: none; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--line); background: var(--surface); display: grid; place-items: center; color: transparent; transition: background-color .2s, border-color .2s, transform .2s; }
+.check:hover .box { border-color: var(--ink); }
+.check input:checked + .box { background: var(--accent); border-color: var(--accent); color: var(--on-accent); animation: pop .3s; }
+.check input:focus-visible + .box { outline: 3px solid var(--focus); outline-offset: 2px; }
+.check input:checked ~ span:last-child { color: var(--ink); }
+
+/* ---------- Panel de administración ---------- */
+.panel { transition: transform .25s, box-shadow .25s; }
+.kpi:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.col-6 .panel, .col-12 .panel { animation: fade-up .6s cubic-bezier(.2, .7, .2, 1) backwards; }
+.admin .main .row > :nth-child(1) .panel { animation-delay: .05s; } .admin .main .row > :nth-child(2) .panel { animation-delay: .12s; }
+.admin .main .row > :nth-child(3) .panel { animation-delay: .19s; } .admin .main .row > :nth-child(4) .panel { animation-delay: .26s; }
+.side nav a { transition: background-color .2s, color .2s, transform .2s; } .side nav a:hover { transform: translateX(4px); }
+.t tbody tr { animation: fade-up .45s cubic-bezier(.2, .7, .2, 1) backwards; transition: background-color .2s; }
+.t tbody tr:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.t tbody tr:nth-child(1) { animation-delay: .02s; } .t tbody tr:nth-child(2) { animation-delay: .06s; } .t tbody tr:nth-child(3) { animation-delay: .1s; } .t tbody tr:nth-child(4) { animation-delay: .14s; } .t tbody tr:nth-child(5) { animation-delay: .18s; } .t tbody tr:nth-child(6) { animation-delay: .22s; } .t tbody tr:nth-child(n+7) { animation-delay: .26s; }
+.stockbar .t b { transition: width .8s cubic-bezier(.2, .7, .2, 1); }
+.chart .line { stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: line-draw 1.8s .2s ease-out forwards; }
+@keyframes line-draw { to { stroke-dashoffset: 0; } }
+.chart .area { animation: fade-in 1.2s .8s ease backwards; }
+.toast { animation: pop .35s cubic-bezier(.2, .8, .3, 1.3); }
+.pill { transition: transform .2s; } .pill:hover { transform: scale(1.06); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-art img, .manifesto .art img, .newsletter, .hero h1 span, .auth::before, .auth::after { animation: none !important; }
+  .chart .line { stroke-dashoffset: 0; }
+}

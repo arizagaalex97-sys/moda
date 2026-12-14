@@ -1,0 +1,4 @@
+/* Tailwind v4 SIN "preflight": el reset propio vive en styles/base.css
+   (el sitio original ya cargaba Tailwind con preflight desactivado). */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
