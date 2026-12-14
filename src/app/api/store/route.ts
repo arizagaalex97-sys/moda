@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   getFinalPrice,
+  getTotalStock,
   OrderRecord,
   OrderStatus,
   ProductItem,
@@ -10,7 +11,20 @@ import {
 
 export async function GET() {
   const db = await readDatabase();
-  return NextResponse.json(db);
+  const validOrders = db.orders.filter((o) => o.status !== 'cancelado');
+  const totalRevenue = validOrders.reduce((sum, o) => sum + o.total, 0);
+  const lowStockProducts = db.products.filter((p) => getTotalStock(p) <= 5);
+
+  return NextResponse.json({
+    ...db,
+    analytics: {
+      totalRevenue: Number(totalRevenue.toFixed(2)),
+      totalOrders: db.orders.length,
+      pendingOrders: db.orders.filter((o) => o.status === 'pendiente').length,
+      totalProducts: db.products.length,
+      lowStockCount: lowStockProducts.length,
+    },
+  });
 }
 
 export async function POST(request: NextRequest) {
@@ -18,21 +32,40 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const db = await readDatabase();
 
-    if (body.action === 'create-order') {
-      const items = Array.isArray(body.items) ? body.items : [];
-      if (!body.customerName || items.length === 0) {
+    if (body.action === 'validate-coupon') {
+      const code = String(body.code ?? '').trim().toUpperCase();
+      const subtotal = Number(body.subtotal ?? 0);
+      const coupon = db.coupons.find((c) => c.code === code && c.active);
+
+      if (!coupon) {
+        return NextResponse.json({ error: 'Cupón no válido o expirado.' }, { status: 404 });
+      }
+      if (subtotal < coupon.minPurchase) {
         return NextResponse.json(
-          { error: 'Faltan datos del cliente o productos en el pedido.' },
+          { error: `Compra mínima de ${db.meta.currencySymbol} ${coupon.minPurchase} para este cupón.` },
           { status: 400 }
         );
       }
 
-      let computedTotal = 0;
+      const discountAmount = Number(((subtotal * coupon.discountPercent) / 100).toFixed(2));
+      return NextResponse.json({ coupon, discountAmount });
+    }
+
+    if (body.action === 'create-order') {
+      const items = Array.isArray(body.items) ? body.items : [];
+      if (!body.customerName || items.length === 0) {
+        return NextResponse.json(
+          { error: 'Completa tu nombre y agrega al menos una prenda.' },
+          { status: 400 }
+        );
+      }
+
+      let subtotal = 0;
       const normalizedItems = items.map(
         (item: { productId: string; size?: string; color?: string; quantity?: number }) => {
           const product = db.products.find((p) => p.id === item.productId);
           const qty = Math.max(1, Number(item.quantity ?? 1));
-          const basePrice = product ? getFinalPrice(product.price, product.discountPercent) : 0;
+          const unitPrice = product ? getFinalPrice(product.price, product.discountPercent) : 0;
 
           if (product) {
             const variant = product.variants.find(
@@ -43,26 +76,51 @@ export async function POST(request: NextRequest) {
             }
           }
 
-          computedTotal += basePrice * qty;
+          subtotal += unitPrice * qty;
           return {
             productId: item.productId,
             name: product?.name ?? 'Producto',
             size: item.size ?? 'Única',
             color: item.color ?? 'Estándar',
             quantity: qty,
-            unitPrice: basePrice,
+            unitPrice,
           };
         }
       );
+
+      let discountAmount = 0;
+      let couponApplied: string | undefined;
+      if (body.couponCode) {
+        const code = String(body.couponCode).trim().toUpperCase();
+        const coupon = db.coupons.find((c) => c.code === code && c.active);
+        if (coupon && subtotal >= coupon.minPurchase) {
+          discountAmount = Number(((subtotal * coupon.discountPercent) / 100).toFixed(2));
+          couponApplied = coupon.code;
+        }
+      }
+
+      const deliveryMethod = body.deliveryMethod === 'retiro' ? 'retiro' : 'envio';
+      const shippingCost =
+        deliveryMethod === 'retiro' || subtotal >= db.meta.freeShippingThreshold
+          ? 0
+          : db.meta.shippingCost;
+
+      const total = Number(Math.max(0, subtotal - discountAmount + shippingCost).toFixed(2));
 
       const newOrder: OrderRecord = {
         id: `ORD-${Date.now().toString().slice(-6)}`,
         customerName: String(body.customerName).trim(),
         customerPhone: String(body.customerPhone ?? '').trim(),
+        deliveryMethod,
+        address: body.address ? String(body.address).trim() : undefined,
+        paymentMethod: String(body.paymentMethod ?? 'QR / Transferencia'),
+        couponApplied,
+        discountAmount,
+        shippingCost,
         status: 'pendiente',
         createdAt: new Date().toISOString(),
         items: normalizedItems,
-        total: Number(computedTotal.toFixed(2)),
+        total,
         notes: body.notes ? String(body.notes).trim() : undefined,
       };
 
@@ -81,12 +139,23 @@ export async function POST(request: NextRequest) {
       ];
       const nextStatus = body.status as OrderStatus;
       if (!validStatuses.includes(nextStatus)) {
-        return NextResponse.json({ error: 'Estado de pedido inválido.' }, { status: 400 });
+        return NextResponse.json({ error: 'Estado inválido.' }, { status: 400 });
       }
       const order = db.orders.find((o) => o.id === body.orderId);
       if (!order) {
         return NextResponse.json({ error: 'Pedido no encontrado.' }, { status: 404 });
       }
+
+      if (order.status !== 'cancelado' && nextStatus === 'cancelado') {
+        for (const item of order.items) {
+          const prod = db.products.find((p) => p.id === item.productId);
+          const variant = prod?.variants.find(
+            (v) => v.size === item.size && v.color === item.color
+          );
+          if (variant) variant.stock += item.quantity;
+        }
+      }
+
       order.status = nextStatus;
       const saved = await writeDatabase(db);
       return NextResponse.json({ order, db: saved });
@@ -105,6 +174,12 @@ export async function POST(request: NextRequest) {
       }
       const saved = await writeDatabase(db);
       return NextResponse.json({ product: incoming, db: saved });
+    }
+
+    if (body.action === 'delete-product') {
+      db.products = db.products.filter((p) => p.id !== body.productId);
+      const saved = await writeDatabase(db);
+      return NextResponse.json({ deleted: true, db: saved });
     }
 
     if (body.action === 'add-rating') {
@@ -137,6 +212,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ error: 'Acción no reconocida.' }, { status: 400 });
   } catch {
-    return NextResponse.json({ error: 'Error al procesar la solicitud.' }, { status: 500 });
+    return NextResponse.json({ error: 'Error interno del servidor.' }, { status: 500 });
   }
 }

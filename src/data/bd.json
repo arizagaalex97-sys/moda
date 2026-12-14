@@ -1,14 +1,23 @@
 {
   "meta": {
     "storeName": "Moda Biolet",
+    "tagline": "Elegancia contemporánea y diseño de temporada",
     "currency": "BOB",
     "currencySymbol": "Bs.",
-    "updatedAt": "2026-12-14T11:07:00.000Z"
+    "whatsappNumber": "59170000000",
+    "freeShippingThreshold": 300,
+    "shippingCost": 20,
+    "updatedAt": "2026-12-14T11:12:00.000Z"
   },
+  "coupons": [
+    { "code": "BIOLET10", "discountPercent": 10, "minPurchase": 100, "active": true },
+    { "code": "BIENVENIDA15", "discountPercent": 15, "minPurchase": 200, "active": true }
+  ],
   "categories": [
     { "id": "cat-blusas", "slug": "blusas", "name": "Blusas y Tops" },
     { "id": "cat-vestidos", "slug": "vestidos", "name": "Vestidos" },
     { "id": "cat-pantalones", "slug": "pantalones", "name": "Pantalones" },
+    { "id": "cat-abrigos", "slug": "abrigos", "name": "Abrigos y Blazers" },
     { "id": "cat-accesorios", "slug": "accesorios", "name": "Accesorios" }
   ],
   "products": [
@@ -19,9 +28,11 @@
       "categorySlug": "blusas",
       "price": 145,
       "discountPercent": 10,
+      "badge": "Top Ventas",
       "featured": true,
       "image": "/img/logo.png",
-      "description": "Corte ligero de temporada con acabado suave y respirable.",
+      "description": "Corte ligero de temporada confeccionado en mezcla de lino respirable con botones nacarados.",
+      "material": "70% Lino, 30% Algodón",
       "variants": [
         { "size": "S", "color": "Crema", "stock": 8 },
         { "size": "M", "color": "Crema", "stock": 12 },
@@ -35,13 +46,51 @@
       "categorySlug": "vestidos",
       "price": 220,
       "discountPercent": 0,
+      "badge": "Nuevo",
       "featured": true,
       "image": "/img/logo.png",
-      "description": "Diseño versátil para uso diario o eventos casuales.",
+      "description": "Silueta fluida de largo midi con cintura entallada, ideal para oficina o eventos casuales.",
+      "material": "100% Viscosa Satinada",
       "variants": [
         { "size": "S", "color": "Bordeaux", "stock": 6 },
         { "size": "M", "color": "Bordeaux", "stock": 9 },
         { "size": "L", "color": "Azul Marino", "stock": 4 }
+      ]
+    },
+    {
+      "id": "prod-003",
+      "sku": "MB-PT-003",
+      "name": "Pantalón Palazzo Sastre",
+      "categorySlug": "pantalones",
+      "price": 195,
+      "discountPercent": 15,
+      "badge": "Oferta",
+      "featured": true,
+      "image": "/img/logo.png",
+      "description": "Tiro alto con pinzas delanteras y caída amplia que estiliza la figura.",
+      "material": "Poliéster Crepé Premium",
+      "variants": [
+        { "size": "S", "color": "Negro", "stock": 7 },
+        { "size": "M", "color": "Beige", "stock": 10 },
+        { "size": "L", "color": "Negro", "stock": 3 }
+      ]
+    },
+    {
+      "id": "prod-004",
+      "sku": "MB-AB-004",
+      "name": "Blazer Estructurado Biolet",
+      "categorySlug": "abrigos",
+      "price": 280,
+      "discountPercent": 0,
+      "badge": "Exclusivo",
+      "featured": true,
+      "image": "/img/logo.png",
+      "description": "Saco entallado con solapa clásica y forro interior suave para un acabado ejecutivo.",
+      "material": "Gabardina Elastizada",
+      "variants": [
+        { "size": "S", "color": "Camel", "stock": 4 },
+        { "size": "M", "color": "Negro", "stock": 6 },
+        { "size": "L", "color": "Camel", "stock": 2 }
       ]
     }
   ],
@@ -50,6 +99,12 @@
       "id": "ORD-1001",
       "customerName": "Cliente Demo",
       "customerPhone": "70000000",
+      "deliveryMethod": "envio",
+      "address": "Zona Centro",
+      "paymentMethod": "QR / Transferencia",
+      "couponApplied": "BIOLET10",
+      "discountAmount": 13.05,
+      "shippingCost": 20,
       "status": "pendiente",
       "createdAt": "2026-12-14T10:00:00.000Z",
       "items": [
@@ -62,7 +117,7 @@
           "unitPrice": 130.5
         }
       ],
-      "total": 130.5,
+      "total": 137.45,
       "notes": "Confirmar talla antes del envío."
     }
   ],
@@ -72,8 +127,16 @@
       "productId": "prod-001",
       "author": "Valeria R.",
       "stars": 5,
-      "comment": "Excelente caída y muy cómoda.",
+      "comment": "Excelente caída, la tela es súper fresca y el acabado impecable.",
       "date": "2026-12-10"
+    },
+    {
+      "id": "rat-002",
+      "productId": "prod-002",
+      "author": "Camila M.",
+      "stars": 5,
+      "comment": "El color bordeaux es idéntico a la foto y llega muy rápido.",
+      "date": "2026-12-12"
     }
   ],
   "subscribers": []
