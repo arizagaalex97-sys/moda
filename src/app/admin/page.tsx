@@ -1,3 +1,4 @@
+import "@/styles/admin.css";
 import Link from "next/link";
 import { AdminApp } from "@/components/admin/AdminApp";
 
